@@ -1,122 +1,88 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import NavBar from "./components/NavBar";
+import GaleriaBlocos from "./components/GaleriaBlocos";
+import CatalogoCardsClasses from "./components/CatalogoCardsClasses";
+import CatalogoCardsRB from "./components/CatalogoCardsRB";
+import TabelaInscritos from "./components/TabelaInscritos";
+import FormMatricula from "./components/FormMatricula";
+import {
+  BLOCOS_GALERIA,
+  CURSOS_INICIAIS,
+  INSCRITOS_INICIAIS,
+} from "./data/dadosIniciais";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [secaoAtiva, setSecaoAtiva] = useState("catalogo");
+  const [usarReactBootstrap, setUsarReactBootstrap] = useState(false);
+  const [inscritos, setInscritos] = useState(INSCRITOS_INICIAIS);
+  const [cursoSelecionado, setCursoSelecionado] = useState("");
+
+  function handleSelecionarCurso(idCurso) {
+    setCursoSelecionado(idCurso);
+    setSecaoAtiva("matricula");
+  }
+
+  function handleNovaMatricula(novoInscrito) {
+    setInscritos((listaAtual) => [...listaAtual, novoInscrito]);
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <NavBar secaoAtiva={secaoAtiva} onMudarSecao={setSecaoAtiva} />
 
-      <div className="ticks"></div>
+      <main className="container py-5">
+        {secaoAtiva === "catalogo" && (
+          <>
+            <GaleriaBlocos blocos={BLOCOS_GALERIA} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <section id="catalogo" className="mb-5">
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 className="h3 mb-0">Catálogo de Cursos</h1>
+                <div className="btn-group" role="group" aria-label="Versão do componente de cards">
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${!usarReactBootstrap ? "btn-dark" : "btn-outline-dark"
+                      }`}
+                    onClick={() => setUsarReactBootstrap(false)}
+                  >
+                    Classes CSS
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${usarReactBootstrap ? "btn-dark" : "btn-outline-dark"
+                      }`}
+                    onClick={() => setUsarReactBootstrap(true)}
+                  >
+                    React-Bootstrap
+                  </button>
+                </div>
+              </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+              {usarReactBootstrap ? (
+                <CatalogoCardsRB
+                  cursos={CURSOS_INICIAIS}
+                  onSelecionarCurso={handleSelecionarCurso}
+                />
+              ) : (
+                <CatalogoCardsClasses
+                  cursos={CURSOS_INICIAIS}
+                  onSelecionarCurso={handleSelecionarCurso}
+                />
+              )}
+            </section>
+          </>
+        )}
+
+        {secaoAtiva === "inscritos" && <TabelaInscritos inscritos={inscritos} />}
+
+        {secaoAtiva === "matricula" && (
+          <FormMatricula
+            cursos={CURSOS_INICIAIS}
+            cursoSelecionado={cursoSelecionado}
+            onEnviar={handleNovaMatricula}
+          />
+        )}
+      </main>
     </>
-  )
+  );
 }
-
-export default App
